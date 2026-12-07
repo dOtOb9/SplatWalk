@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "SplatMeasure",
+	"Description": "Point-to-point measuring in VR with a laser pointer.",
+	"Category": "SplatWalk",
+	"CanContainContent": false,
+	"Modules": [
+		{
+			"Name": "SplatMeasure",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

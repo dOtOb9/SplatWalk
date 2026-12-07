@@ -2,7 +2,7 @@
 
 Walk through 3D Gaussian Splatting scenes in VR and measure them. Built with Unreal Engine 5.8 for Meta Quest connected to a PC (Quest Link / Air Link).
 
-Status: early prototype. Loading and walking work; measuring is next.
+Status: early prototype. Loading, walking and point-to-point measuring work.
 
 ## Requirements
 
@@ -24,11 +24,33 @@ Status: early prototype. Loading and walking work; measuring is next.
 
 Supported files: `.ply`, `.spz`, `.sog`, `.lcc`, `.lcc2`. Without `-SplatFile`, a test stage loads.
 
-Without a headset it runs on the desktop: WASD to walk, mouse to look. With a headset: left stick walks, right stick snap-turns.
+| Action | Quest controllers | Desktop |
+|---|---|---|
+| Walk | Left stick | WASD |
+| Turn | Right stick (snap) | Mouse |
+| Place a measuring point | Right trigger | Left click |
+| Cancel the open measurement | A | Right click |
+| Clear all measurements | B | C |
+
+Measuring: aim the laser, place a start point, then an end point. The distance appears above the line.
 
 | Option | Meaning |
 |---|---|
 | `-StartX= -StartY= -StartZ=` | Start position in cm |
 | `-StartYaw= -StartPitch=` | Start view direction in degrees (pitch is desktop only) |
 | `-NoGravity` | Do not follow the ground |
+| `-MeasureDemo` | Add sample measurements on the test stage |
 | `-AutoCapture=name [-AutoCaptureDelay=s]` | Save `Saved/AutoCapture/name.png` after a delay, then quit |
+
+## Tests
+
+```powershell
+& "C:Program FilesEpic GamesUE_5.8EngineBinariesWin64UnrealEditor-Cmd.exe" "$PWDSplatWalk.uproject" -ExecCmds="Automation RunTests SplatWalk; Quit" -unattended -nullrhi
+```
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `Source/SplatWalk` | Game module that wires the plugins together |
+| `Plugins/SplatMeasure` | Laser pointer and point-to-point measuring |

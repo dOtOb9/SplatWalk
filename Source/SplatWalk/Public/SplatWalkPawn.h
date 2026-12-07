@@ -7,6 +7,7 @@
 class UCameraComponent;
 class UMotionControllerComponent;
 class UStaticMeshComponent;
+class UMeasureToolComponent;
 
 UCLASS()
 class SPLATWALK_API ASplatWalkPawn : public APawn
@@ -18,6 +19,8 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+	UMeasureToolComponent* GetMeasureTool() const { return MeasureTool; }
 
 	UPROPERTY(EditAnywhere, Category = "Walk")
 	float WalkSpeed = 150.f;
@@ -54,6 +57,12 @@ private:
 	TObjectPtr<UMotionControllerComponent> RightHand;
 
 	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UMotionControllerComponent> RightAim;
+
+	UPROPERTY(VisibleAnywhere)
+	TObjectPtr<UMeasureToolComponent> MeasureTool;
+
+	UPROPERTY(VisibleAnywhere)
 	TObjectPtr<UStaticMeshComponent> LeftHandMarker;
 
 	UPROPERTY(VisibleAnywhere)
@@ -71,6 +80,9 @@ private:
 	void HandleSnapTurn(float Value);
 	void HandleLookYaw(float Value);
 	void HandleLookPitch(float Value);
+	void HandleMeasurePlace();
+	void HandleMeasureCancel();
+	void HandleMeasureClear();
 
 	FVector HeadLocation() const;
 	FVector HorizontalMoveDirection() const;

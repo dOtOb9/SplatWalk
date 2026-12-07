@@ -16,4 +16,5 @@ public:
 
 private:
 	void ScheduleAutoCapture();
+	void AddDemoMeasurements();
 };

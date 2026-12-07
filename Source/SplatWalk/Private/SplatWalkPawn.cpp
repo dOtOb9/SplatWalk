@@ -7,6 +7,7 @@
 #include "Engine/World.h"
 #include "HeadMountedDisplayFunctionLibrary.h"
 #include "IMotionController.h"
+#include "MeasureToolComponent.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "MotionControllerComponent.h"
@@ -41,6 +42,12 @@ ASplatWalkPawn::ASplatWalkPawn()
 	RightHand = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("RightHand"));
 	RightHand->SetupAttachment(TrackingOrigin);
 	RightHand->SetTrackingMotionSource(IMotionController::RightHandSourceId);
+
+	RightAim = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("RightAim"));
+	RightAim->SetupAttachment(TrackingOrigin);
+	RightAim->SetTrackingMotionSource(FName(TEXT("RightAim")));
+
+	MeasureTool = CreateDefaultSubobject<UMeasureToolComponent>(TEXT("MeasureTool"));
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
 
@@ -77,6 +84,7 @@ void ASplatWalkPawn::BeginPlay()
 	}
 	LeftHandMarker->SetVisibility(bUsingHmd);
 	RightHandMarker->SetVisibility(bUsingHmd);
+	MeasureTool->SetAimSource(bUsingHmd ? static_cast<USceneComponent*>(RightAim) : static_cast<USceneComponent*>(Camera));
 	ApplyCommandLineStartView();
 }
 
@@ -110,6 +118,9 @@ void ASplatWalkPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	PlayerInputComponent->BindAxis(TEXT("SnapTurn"), this, &ASplatWalkPawn::HandleSnapTurn);
 	PlayerInputComponent->BindAxis(TEXT("LookYaw"), this, &ASplatWalkPawn::HandleLookYaw);
 	PlayerInputComponent->BindAxis(TEXT("LookPitch"), this, &ASplatWalkPawn::HandleLookPitch);
+	PlayerInputComponent->BindAction(TEXT("MeasurePlace"), IE_Pressed, this, &ASplatWalkPawn::HandleMeasurePlace);
+	PlayerInputComponent->BindAction(TEXT("MeasureCancel"), IE_Pressed, this, &ASplatWalkPawn::HandleMeasureCancel);
+	PlayerInputComponent->BindAction(TEXT("MeasureClear"), IE_Pressed, this, &ASplatWalkPawn::HandleMeasureClear);
 }
 
 void ASplatWalkPawn::Tick(float DeltaSeconds)
@@ -237,4 +248,19 @@ void ASplatWalkPawn::RotateAroundHead(float YawDegrees)
 	const FVector Rotated = FRotator(0.f, YawDegrees, 0.f).RotateVector(Offset);
 	SetActorLocation(FVector(Pivot.X + Rotated.X, Pivot.Y + Rotated.Y, GetActorLocation().Z));
 	AddActorWorldRotation(FRotator(0.f, YawDegrees, 0.f));
+}
+
+void ASplatWalkPawn::HandleMeasurePlace()
+{
+	MeasureTool->PlacePoint();
+}
+
+void ASplatWalkPawn::HandleMeasureCancel()
+{
+	MeasureTool->CancelPending();
+}
+
+void ASplatWalkPawn::HandleMeasureClear()
+{
+	MeasureTool->ClearAll();
 }

@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/Pawn.h"
 #include "LCCActorBase.h"
+#include "MeasureToolComponent.h"
 #include "SplatScene.h"
 #include "SplatWalkPawn.h"
 #include "TestStage.h"
@@ -31,6 +32,7 @@ void ASplatWalkGameMode::StartPlay()
 		GetWorld()->SpawnActor<ATestStage>();
 	}
 	Super::StartPlay();
+	AddDemoMeasurements();
 	ScheduleAutoCapture();
 }
 
@@ -71,4 +73,20 @@ void ASplatWalkGameMode::ScheduleAutoCapture()
 	{
 		UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
 	}, QuitDelaySeconds, false);
+}
+
+void ASplatWalkGameMode::AddDemoMeasurements()
+{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("MeasureDemo")))
+	{
+		return;
+	}
+	const ASplatWalkPawn* Pawn = Cast<ASplatWalkPawn>(GetWorld()->GetFirstPlayerController()->GetPawn());
+	if (!Pawn)
+	{
+		return;
+	}
+	Pawn->GetMeasureTool()->AddSpan(FMeasureSpan{ FVector(250.f, -50.f, 100.f), FVector(250.f, 50.f, 100.f) });
+	Pawn->GetMeasureTool()->AddSpan(FMeasureSpan{ FVector(350.f, 50.f, 0.f), FVector(350.f, 50.f, 100.f) });
+	Pawn->GetMeasureTool()->AddSpan(FMeasureSpan{ FVector(200.f, 480.f, 20.f), FVector(800.f, 480.f, 20.f) });
 }
