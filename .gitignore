@@ -1,0 +1,13 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.VC.db
+*.code-workspace
+.vscode/
+Plugins/LCC4Unreal/
